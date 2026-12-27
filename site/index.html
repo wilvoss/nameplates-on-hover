@@ -31,7 +31,7 @@
       </header>
 
       <figure>
-        <scene id="scene" data-nameplates="hover">
+        <scene id="scene" data-nameplates="hover" data-groups="hover">
         <button type="button" class="friendly" aria-label="Odrey, a member of Lanternwick" data-group="guild" data-x="10" data-y="17">
           <nameplate><name>Odrey</name><health data-health="100"><level>42</level></health><guild>&lt;Lanternwick&gt;</guild></nameplate>
           <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
@@ -63,7 +63,8 @@
         </scene>
         <figcaption>
           <label><input type="checkbox" id="addon" checked> Nameplates on Hover</label>
-          <p>Point at anyone, or tap them. Three of these people are in the same guild. Untick the box to see the scene without the add-on.</p>
+          <label><input type="checkbox" id="always-on"> Always On and Hide Others</label>
+          <p>Point at anyone, or tap them. Three of these people are in the same guild, and Always On and Hide Others keeps their nameplates showing. Untick Nameplates on Hover to see the scene without the add-on.</p>
         </figcaption>
       </figure>
 

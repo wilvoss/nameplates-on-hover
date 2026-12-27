@@ -46,8 +46,9 @@ footer { padding-block: 1.5rem 3rem; color: var(--quiet); font-size: .875rem; }
 /* The demo */
 figure { margin: 2rem 0 3rem; }
 figcaption { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; padding-top: 1rem; }
-figcaption p { flex: 1 1 20rem; margin: 0; color: var(--quiet); }
+figcaption p { flex: 1 1 100%; margin: 0; color: var(--quiet); }
 label { font-weight: 600; cursor: pointer; }
+label:has(:disabled) { color: var(--quiet); opacity: .6; cursor: default; }
 input { width: 1.1em; height: 1.1em; margin: 0 .4em 0 0; vertical-align: -.15em; accent-color: var(--gold); }
 
 scene {
@@ -88,7 +89,7 @@ nameplate {
   width: 7.5rem;
   pointer-events: none;
 }
-.shown nameplate, [data-nameplates="always"] nameplate { display: block; }
+.shown nameplate, [data-nameplates="always"] nameplate, [data-groups="always"] [data-group] nameplate { display: block; }
 .at-cursor nameplate { left: var(--mouse-x); top: var(--mouse-y); bottom: auto; translate: -50% calc(-100% - .6rem); }
 
 name {

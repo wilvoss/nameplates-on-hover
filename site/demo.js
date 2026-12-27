@@ -3,6 +3,7 @@
 //   at-cursor  the nameplate follows the mouse instead
 const scene = document.getElementById('scene');
 const addon = document.getElementById('addon');
+const alwaysOn = document.getElementById('always-on');
 const units = [...scene.querySelectorAll('button')];
 
 for (const unit of units) {
@@ -21,7 +22,9 @@ function clear() {
 function reveal(unit, mouse) {
   clear();
   unit.classList.add('shown');
-  if (mouse) {
+  // As in the add-on, a nameplate that's already over the unit's head stays there.
+  const overHead = alwaysOn.checked && unit.dataset.group;
+  if (mouse && !overHead) {
     const box = unit.getBoundingClientRect();
     unit.style.setProperty('--mouse-x', mouse.clientX - box.left + 'px');
     unit.style.setProperty('--mouse-y', mouse.clientY - box.top + 'px');
@@ -38,6 +41,8 @@ function reveal(unit, mouse) {
 
 function setMode() {
   scene.dataset.nameplates = addon.checked ? 'hover' : 'always';
+  scene.dataset.groups = alwaysOn.checked ? 'always' : 'hover';
+  alwaysOn.disabled = !addon.checked;
   clear();
 }
 
@@ -71,4 +76,5 @@ scene.addEventListener('click', (event) => {
 });
 
 addon.addEventListener('change', setMode);
-setMode(); // a reloaded page can come back with the box unticked
+alwaysOn.addEventListener('change', setMode);
+setMode(); // a reloaded page can come back with the boxes as they were left
