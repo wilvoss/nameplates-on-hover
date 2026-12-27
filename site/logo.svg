@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- NOH's minimap button, redrawn: a dark disc, a gold ring and the letters in outlined gold. -->
+  <defs>
+    <linearGradient id="gold" x1="0" y1="0" x2=".7" y2="1">
+      <stop offset="0" stop-color="#ffe9a3"/>
+      <stop offset=".45" stop-color="#c9962f"/>
+      <stop offset="1" stop-color="#7d5516"/>
+    </linearGradient>
+    <path id="letters" d="M13 40V24l9.5 16V24M32 24a5.3 8 0 0 1 0 16a5.3 8 0 0 1 0-16zM41.5 24v16M51 24v16M41.5 32H51"/>
+  </defs>
+  <circle cx="32" cy="32" r="31" fill="#0b0906"/>
+  <circle cx="32" cy="32" r="28" fill="#17140f" stroke="url(#gold)" stroke-width="4.5"/>
+  <g fill="none" stroke-linejoin="round" stroke-linecap="round">
+    <use href="#letters" stroke="#000" stroke-width="7"/>
+    <use href="#letters" stroke="#ffd100" stroke-width="3.4"/>
+  </g>
+</svg>

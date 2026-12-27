@@ -4,6 +4,7 @@
 const scene = document.getElementById('scene');
 const addon = document.getElementById('addon');
 const alwaysOn = document.getElementById('always-on');
+const foreverUI = document.getElementById('foreverui');
 const units = [...scene.querySelectorAll('button')];
 
 for (const unit of units) {
@@ -42,6 +43,7 @@ function reveal(unit, mouse) {
 function setMode() {
   scene.dataset.nameplates = addon.checked ? 'hover' : 'always';
   scene.dataset.groups = alwaysOn.checked ? 'always' : 'hover';
+  scene.dataset.look = foreverUI.checked ? 'foreverui' : 'game';
   alwaysOn.disabled = !addon.checked;
   clear();
 }
@@ -77,4 +79,5 @@ scene.addEventListener('click', (event) => {
 
 addon.addEventListener('change', setMode);
 alwaysOn.addEventListener('change', setMode);
+foreverUI.addEventListener('change', setMode);
 setMode(); // a reloaded page can come back with the boxes as they were left
