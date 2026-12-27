@@ -114,6 +114,18 @@ health {
 level { display: block; padding-right: .3rem; color: #050a08; font: 700 .7rem/.85rem system-ui, sans-serif; text-align: right; }
 .enemy level, [data-health="55"] level, [data-health="64"] level, [data-health="82"] level { color: #fff; }
 
+/* The add-on puts the guild's name there, so it only shows while the add-on is on. */
+guild {
+  display: none;
+  margin-top: .45rem;
+  color: var(--guild);
+  font: 600 .75rem/1.3 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+}
+[data-nameplates="hover"] guild { display: block; }
+
 [data-nameplates="hover"] [data-group="guild"] health { box-shadow: 0 0 4px 1px var(--guild), 0 0 14px 4px var(--guild); animation: glow 1.6s ease-in-out infinite alternate; }
 @keyframes glow { to { box-shadow: 0 0 3px 1px var(--guild), 0 0 7px 1px var(--guild); } }
 
