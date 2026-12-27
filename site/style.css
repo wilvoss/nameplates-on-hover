@@ -1,0 +1,130 @@
+:root {
+  color-scheme: dark;
+  --ground: #16261f;
+  --text: #e9e6d8;
+  --quiet: #aebbae;
+  --gold: #f0c65a;
+  --line: #34493d;
+  --friendly: #5fcf6a;
+  --neutral: #e8cf4e;
+  --enemy: #dc4f43;
+  --guild: #40ff70;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--ground);
+  color: var(--text);
+  font: 1.0625rem/1.6 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+}
+
+main, footer { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
+main { padding-top: clamp(2rem, 6vw, 4rem); }
+
+h1, h2, dt { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; text-wrap: balance; }
+h1 { margin: 0; font-size: clamp(2.25rem, 7vw, 4rem); line-height: 1.05; color: var(--gold); }
+h2 { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.2; color: var(--gold); }
+p { margin: 0 0 1rem; max-width: 40rem; }
+header p { margin-top: 1rem; font-size: 1.25rem; line-height: 1.5; }
+a { color: var(--gold); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
+
+section { padding: 2.5rem 0; border-top: 1px solid var(--line); }
+ul { margin: 0; padding-left: 1.2rem; max-width: 42rem; }
+li + li { margin-top: .6rem; }
+
+dl { display: grid; grid-template-columns: 14rem 1fr; gap: 1.5rem 2rem; margin: 0; }
+dt { font-size: 1.2rem; line-height: 1.4; }
+dd { margin: 0; max-width: 40rem; }
+pictures { display: flex; gap: .75rem; margin-bottom: .5rem; }
+pictures img { height: 3rem; width: auto; }
+
+footer { padding-block: 1.5rem 3rem; color: var(--quiet); font-size: .875rem; }
+
+/* The demo */
+figure { margin: 2rem 0 3rem; }
+figcaption { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; padding-top: 1rem; }
+figcaption p { flex: 1 1 20rem; margin: 0; color: var(--quiet); }
+label { font-weight: 600; cursor: pointer; }
+input { width: 1.1em; height: 1.1em; margin: 0 .4em 0 0; vertical-align: -.15em; accent-color: var(--gold); }
+
+scene {
+  display: block;
+  position: relative;
+  height: clamp(20rem, 44vw, 27rem);
+  overflow: hidden;
+  border-radius: .5rem;
+  background:
+    radial-gradient(95% 80% at 12% 105%, #3f6a56 98%, transparent) no-repeat,
+    radial-gradient(100% 86% at 92% 108%, #35604f 98%, transparent) no-repeat,
+    linear-gradient(#e9b27a, #d8c79a 38%, #7fa283 56%, #476f4b 57%, #2c4a33);
+}
+
+scene button {
+  position: absolute;
+  left: var(--left);
+  bottom: var(--bottom);
+  translate: -50% 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+scene button.shown { z-index: 1; }
+scene button.at-cursor { z-index: 2; }
+
+scene svg { display: block; fill: #1b2b27; }
+.person { width: clamp(2.4rem, 6vw, 3.6rem); aspect-ratio: 1 / 2; }
+.boar { width: clamp(3.6rem, 9vw, 5.6rem); aspect-ratio: 11 / 7; }
+
+nameplate {
+  display: none;
+  position: absolute;
+  left: 50%;
+  bottom: calc(100% + .4rem);
+  translate: -50% 0;
+  width: 7.5rem;
+  pointer-events: none;
+}
+.shown nameplate, [data-nameplates="always"] nameplate { display: block; }
+.at-cursor nameplate { left: var(--mouse-x); top: var(--mouse-y); bottom: auto; translate: -50% calc(-100% - .6rem); }
+
+name {
+  display: block;
+  color: #fff;
+  font: 600 .8125rem/1.4 "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  text-align: center;
+  white-space: nowrap;
+  text-shadow: 0 0 3px #000, 0 1px 2px #000;
+}
+
+health {
+  display: block;
+  height: .95rem;
+  border: 1px solid #050a08;
+  border-radius: 2px;
+  background: linear-gradient(90deg, var(--unit) var(--health), #1a1f1c var(--health));
+}
+.friendly { --unit: var(--friendly); }
+.neutral { --unit: var(--neutral); }
+.enemy { --unit: var(--enemy); }
+
+level { display: block; padding-right: .3rem; color: #050a08; font: 700 .7rem/.85rem system-ui, sans-serif; text-align: right; }
+.enemy level, [data-health="55"] level, [data-health="64"] level, [data-health="82"] level { color: #fff; }
+
+[data-nameplates="hover"] [data-group="guild"] health { box-shadow: 0 0 4px 1px var(--guild), 0 0 14px 4px var(--guild); animation: glow 1.6s ease-in-out infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 3px 1px var(--guild), 0 0 7px 1px var(--guild); } }
+
+@media (max-width: 40rem) {
+  dl { grid-template-columns: 1fr; gap: .25rem; }
+  dd { margin-bottom: 1.25rem; }
+  nameplate { width: 5.5rem; }
+  scene button:first-of-type nameplate { left: 0; translate: -15% 0; }
+  scene button:last-of-type nameplate { left: auto; right: 0; translate: 10% 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-nameplates="hover"] [data-group="guild"] health { animation: none; }
+}
