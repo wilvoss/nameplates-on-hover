@@ -48,6 +48,7 @@ footer { padding-block: 1.5rem 3rem; color: var(--quiet); font-size: .875rem; }
 /* The demo */
 figure { margin: 2rem 0 3rem; }
 figcaption { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: baseline; padding-top: 1rem; }
+options { display: flex; flex-wrap: wrap; gap: .5rem 2rem; margin-left: auto; }
 figcaption p { flex: 1 1 100%; margin: 0; color: var(--quiet); }
 label { font-weight: 600; cursor: pointer; }
 label:has(:disabled) { color: var(--quiet); opacity: .6; cursor: default; }
@@ -185,6 +186,7 @@ guild {
 @media (max-width: 40rem) {
   dl { grid-template-columns: 1fr; gap: .25rem; }
   dd { margin-bottom: 1.25rem; }
+  options { margin-left: 0; }
   nameplate { width: 5.5rem; }
   scene .left-edge nameplate { left: 0; translate: -5% 0; }
   scene .right-edge nameplate { left: auto; right: 0; translate: 10% 0; }
