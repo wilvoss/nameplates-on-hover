@@ -1,0 +1,34 @@
+# Uploads a release to CurseForge when its version is pushed as a tag, such as 0.9.0-alpha.9. A tag with "alpha" or
+# "beta" in it goes out as that release type. Pushing commits does nothing.
+name: Release to CurseForge
+
+on:
+  push:
+    tags: ["[0-9]*"]
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      # Both are pinned to exact commits, so a changed tag there can't change what runs with the CurseForge token.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Check the release and its changelog
+        run: .github/scripts/prepare-release.sh
+        env:
+          TAG: ${{ github.ref_name }}
+          CF_TOKEN_SET: ${{ secrets.CF_API_TOKEN != '' }}
+
+      - name: Package and upload
+        uses: BigWigsMods/packager@01e8631a69c69d7654c788d152630d5fed9e3812 # v2.7.0
+        with:
+          pandoc: false
+        env:
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}

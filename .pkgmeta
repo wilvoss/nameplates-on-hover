@@ -1,0 +1,17 @@
+# How the BigWigs packager (.github/workflows/release.yml) builds the CurseForge zip: the add-on's files and
+# LICENSE.md, in one NameplatesOnHover folder.
+package-as: NameplatesOnHover
+
+move-folders:
+  NameplatesOnHover/NameplatesOnHover: NameplatesOnHover
+
+ignore:
+  - site
+  - wrangler.toml
+  - README.md
+  - CHANGELOG.md
+
+# The workflow cuts this down to the released version's entry first.
+manual-changelog:
+  filename: CHANGELOG.md
+  markup-type: markdown
