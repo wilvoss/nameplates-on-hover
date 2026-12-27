@@ -50,7 +50,7 @@
 
       <figure>
         <scene id="scene" data-nameplates="hover" data-groups="hover">
-        <button type="button" class="friendly mage" aria-label="Odrey, a mage in Lanternwick" data-group="guild" data-x="10" data-y="17">
+        <button type="button" class="friendly mage left-edge" aria-label="Odrey, a mage in Lanternwick" data-group="guild" data-x="10" data-y="17">
           <nameplate><name>Odrey</name><health data-health="100"><level>42</level></health><guild>&lt;Lanternwick&gt;</guild></nameplate>
           <svg class="classed" aria-hidden="true"><use href="#mage"></use></svg>
         </button>
@@ -74,7 +74,48 @@
           <nameplate><name>Wenna</name><health data-health="100"><level>41</level></health><guild>&lt;Lanternwick&gt;</guild></nameplate>
           <svg class="classed" aria-hidden="true"><use href="#paladin"></use></svg>
         </button>
-        <button type="button" class="enemy" aria-label="Ridge Bandit, an enemy" data-x="91" data-y="29">
+        <!-- The crowd: only here while Always On and Hide Others is ticked -->
+        <button type="button" class="friendly crowd far left-edge" aria-label="Pell, a player" data-x="7" data-y="60">
+          <nameplate><name>Pell</name><health data-health="100"><level>39</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd far" aria-label="Corin, a player" data-x="19" data-y="48">
+          <nameplate><name>Corin</name><health data-health="100"><level>47</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd far" aria-label="Maela, a player" data-x="28" data-y="55">
+          <nameplate><name>Maela</name><health data-health="100"><level>36</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd far" aria-label="Quill, a player" data-x="48" data-y="54">
+          <nameplate><name>Quill</name><health data-health="64"><level>50</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd far" aria-label="Stablehand Ruck, a friendly NPC" data-x="57" data-y="48">
+          <nameplate><name>Stablehand Ruck</name><health data-health="100"><level>30</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="enemy crowd far" aria-label="Ridge Scout, an enemy" data-x="73" data-y="60">
+          <nameplate><name>Ridge Scout</name><health data-health="100"><level>42</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd far" aria-label="Fenna, a player" data-x="85" data-y="58">
+          <nameplate><name>Fenna</name><health data-health="100"><level>44</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd" aria-label="Joss, a player" data-x="38" data-y="4">
+          <nameplate><name>Joss</name><health data-health="100"><level>41</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="friendly crowd" aria-label="Tamsin, a player" data-x="65" data-y="5">
+          <nameplate><name>Tamsin</name><health data-health="100"><level>48</level></health></nameplate>
+          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        </button>
+        <button type="button" class="neutral crowd right-edge" aria-label="Young Marrow, a neutral boar" data-x="90" data-y="5">
+          <nameplate><name>Young Marrow</name><health data-health="100"><level>35</level></health></nameplate>
+          <svg class="boar" aria-hidden="true"><use href="#boar"></use></svg>
+        </button>
+        <button type="button" class="enemy right-edge" aria-label="Ridge Bandit, an enemy" data-x="91" data-y="29">
           <nameplate><name>Ridge Bandit</name><health data-health="55"><level>43</level></health></nameplate>
           <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
         </button>
@@ -82,7 +123,7 @@
         <figcaption>
           <label><input type="checkbox" id="addon" checked> Nameplates on Hover</label>
           <label><input type="checkbox" id="always-on"> Always On and Hide Others</label>
-          <p>Point at anyone, or tap them. Three of these people are in the same guild, and Always On and Hide Others keeps their nameplates showing. Untick Nameplates on Hover to see the scene without the add-on.</p>
+          <p>Point at anyone, or tap them. Three of these people are in the same guild, and Always On and Hide Others keeps their nameplates showing, even in a crowd. Untick Nameplates on Hover to see the scene without the add-on.</p>
         </figcaption>
       </figure>
 

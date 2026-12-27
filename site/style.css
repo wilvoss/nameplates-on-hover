@@ -54,6 +54,7 @@ input { width: 1.1em; height: 1.1em; margin: 0 .4em 0 0; vertical-align: -.15em;
 scene {
   display: block;
   position: relative;
+  isolation: isolate;
   height: clamp(20rem, 44vw, 27rem);
   overflow: hidden;
   border-radius: .5rem;
@@ -73,12 +74,16 @@ scene button {
   background: none;
   cursor: pointer;
 }
+[data-groups="hover"] .crowd { display: none; }
+scene .far { z-index: -1; }
+[data-nameplates="hover"][data-groups="always"] [data-group] { z-index: 1; }
 scene button.shown { z-index: 1; }
 scene button.at-cursor { z-index: 2; }
 
 scene svg { display: block; color: #1b2b27; fill: currentColor; }
 .person { width: clamp(2.4rem, 6vw, 3.6rem); aspect-ratio: 1 / 2; }
 .classed { width: clamp(3.2rem, 8vw, 4.8rem); aspect-ratio: 80 / 140; } /* a person, with room for what they carry */
+.far .person { width: clamp(1.5rem, 3.6vw, 2.2rem); }
 .boar { width: clamp(3.6rem, 9vw, 5.6rem); aspect-ratio: 11 / 7; }
 
 nameplate {
@@ -139,8 +144,8 @@ guild {
   dl { grid-template-columns: 1fr; gap: .25rem; }
   dd { margin-bottom: 1.25rem; }
   nameplate { width: 5.5rem; }
-  scene button:first-of-type nameplate { left: 0; translate: -5% 0; }
-  scene button:last-of-type nameplate { left: auto; right: 0; translate: 10% 0; }
+  scene .left-edge nameplate { left: 0; translate: -5% 0; }
+  scene .right-edge nameplate { left: auto; right: 0; translate: 10% 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
