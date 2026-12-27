@@ -36,6 +36,11 @@
         <path d="M-9 50c8 0 12-2 15-5 3 3 7 5 15 5 0 20-4 32-15 40-11-8-15-20-15-40z"/>
         <path d="M46 40l14 14-3 8-12-6zM58 8h4v96h-4zM50-8h20V9H50z"/>
       </symbol>
+      <symbol id="warlock" viewBox="-10 -20 80 140">
+        <use href="#person" width="60" height="120"></use>
+        <path d="M24 28l-7 0-5-11-3 11-9-7 4 18 12 2zM36 28l7 0 5-11 3 11 9-7-4 18-12 2z"/>
+        <path d="M46 58l17 4v6l-15 4zM62 60c-8-1-9-8-5-13 1 2 2 3 3 3 0-5 1-8 4-11 0 6 6 8 6 14 0 4-3 7-8 7z"/>
+      </symbol>
       <symbol id="boar" viewBox="0 0 110 70">
         <path d="M6 44c0-6 5-9 11-11 2-8 7-13 13-14l1-8 7 7c9-6 22-8 35-6 17 2 27 12 28 26 4 0 5-4 4-9 5 5 4 14-3 15-1 6-3 10-6 13l1 11h-9l-3-9H45l-2 9h-9l-1-12c-4-1-8-3-11-6-6 1-16 0-16-6z"/>
       </symbol>
@@ -98,9 +103,9 @@
           <nameplate><name>Ridge Scout</name><health data-health="100"><level>42</level></health></nameplate>
           <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
         </button>
-        <button type="button" class="friendly far" aria-label="Fenna, a player" data-x="85" data-y="58">
-          <nameplate><name>Fenna</name><health data-health="100"><level>44</level></health></nameplate>
-          <svg class="person" aria-hidden="true"><use href="#person"></use></svg>
+        <button type="button" class="friendly warlock far" aria-label="Fenna, a warlock in Lanternwick" data-group="guild" data-x="85" data-y="58">
+          <nameplate><name>Fenna</name><health data-health="100"><level>44</level></health><guild>&lt;Lanternwick&gt;</guild></nameplate>
+          <svg class="classed" aria-hidden="true"><use href="#warlock"></use></svg>
         </button>
         <button type="button" class="friendly" aria-label="Joss, a player" data-x="38" data-y="4">
           <nameplate><name>Joss</name><health data-health="100"><level>41</level></health></nameplate>
@@ -122,7 +127,7 @@
         <figcaption>
           <label><input type="checkbox" id="addon" checked> Nameplates on Hover</label>
           <label><input type="checkbox" id="always-on"> Always On and Hide Others</label>
-          <p>Point at anyone, or tap them. Three of these people are in the same guild, and Always On and Hide Others keeps their nameplates showing, even in a crowd. Untick Nameplates on Hover to see the scene without the add-on.</p>
+          <p>Point at anyone, or tap them. Four of these people are in the same guild, and Always On and Hide Others keeps their nameplates showing, even in a crowd. Untick Nameplates on Hover to see the scene without the add-on.</p>
         </figcaption>
       </figure>
 
