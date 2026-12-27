@@ -1,0 +1,14 @@
+## Interface: 16001
+## Title: Nameplates on Hover
+## Notes: Nameplates on demand: hover or select to reveal. Glowing group highlights. ForeverUI-friendly.
+## Author: Wil Voss
+## Version: 0.9.0-alpha.9
+## SavedVariables: NameplatesOnHoverDB
+## IconTexture: Interface\Icons\INV_Misc_Spyglass_03
+## Category: Interface
+
+Channel.lua
+Core.lua
+Card.lua
+Options.lua
+HitThat.lua
