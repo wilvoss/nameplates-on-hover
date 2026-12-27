@@ -51,7 +51,25 @@ figcaption { display: flex; flex-wrap: wrap; gap: .5rem 2rem; align-items: basel
 figcaption p { flex: 1 1 100%; margin: 0; color: var(--quiet); }
 label { font-weight: 600; cursor: pointer; }
 label:has(:disabled) { color: var(--quiet); opacity: .6; cursor: default; }
-input { width: .9em; height: .9em; margin: 0 .45em 0 0; vertical-align: baseline; accent-color: var(--gold); }
+/* Drawn here, as Safari draws its own checkboxes smaller than their size and below the text's baseline. */
+input {
+  appearance: none;
+  display: inline-block;
+  position: relative;
+  width: 1.05em;
+  height: 1.05em;
+  margin: 0 .45em 0 0;
+  border: 1.5px solid #8d9c90;
+  border-radius: .2em;
+  background: #22362c;
+  font: inherit;
+  vertical-align: baseline;
+  cursor: inherit;
+}
+input::before { content: ""; position: absolute; inset: .1em; } /* the tick; out of the flow, so the box itself sits on the baseline */
+input:checked { border-color: var(--gold); background: var(--gold); }
+input:checked::before { background: #16261f; clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 18%, 86% 6%, 37% 70%); }
+@media (forced-colors: active) { input { appearance: auto; } }
 
 scene {
   display: block;
