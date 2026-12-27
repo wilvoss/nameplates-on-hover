@@ -60,7 +60,7 @@ scene {
   background:
     radial-gradient(95% 80% at 12% 105%, #3f6a56 98%, transparent) no-repeat,
     radial-gradient(100% 86% at 92% 108%, #35604f 98%, transparent) no-repeat,
-    linear-gradient(#e9b27a, #d8c79a 38%, #7fa283 56%, #476f4b 57%, #2c4a33);
+    linear-gradient(#5a9fb8, #b4dad3 38%, #7fa283 56%, #476f4b 57%, #2c4a33);
 }
 
 scene button {
