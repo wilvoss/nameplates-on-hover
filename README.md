@@ -9,7 +9,7 @@ A World of Warcraft: Forever add-on that hides nameplates until you want them. H
 
 ## Status
 
-NOH is in alpha: much of it hasn't been widely tested in game yet. A CurseForge release is planned. [CHANGELOG.md](CHANGELOG.md) says what's new in each release.
+NOH is in alpha: much of it hasn't been widely tested in game yet. [CHANGELOG.md](CHANGELOG.md) says what's new in each release.
 
 ## What's here
 
@@ -18,7 +18,7 @@ NOH is in alpha: much of it hasn't been widely tested in game yet. A CurseForge 
 
 ## Install
 
-Copy the `NameplatesOnHover` folder into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game. Type `/noh` in game to open the settings.
+Get it [on CurseForge](https://www.curseforge.com/wow/addons/nameplates-on-hover), or copy the `NameplatesOnHover` folder into `World of Warcraft/_forever_/Interface/AddOns/`, then restart the game. Type `/noh` in game to open the settings.
 
 ## License
 
