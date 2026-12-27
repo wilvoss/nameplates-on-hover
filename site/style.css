@@ -63,10 +63,10 @@ input {
   border-radius: .2em;
   background: #22362c;
   font: inherit;
-  vertical-align: baseline;
+  vertical-align: -2px; /* a box taller than the capitals looks too high right on the baseline */
   cursor: inherit;
 }
-input::before { content: ""; position: absolute; inset: .1em; } /* the tick; out of the flow, so the box itself sits on the baseline */
+input::before { content: ""; position: absolute; inset: .1em; } /* the tick; out of the flow, so the box is what's placed against the text */
 input:checked { border-color: var(--gold); background: var(--gold); }
 input:checked::before { background: #16261f; clip-path: polygon(12% 48%, 0 62%, 38% 98%, 100% 18%, 86% 6%, 37% 70%); }
 @media (forced-colors: active) { input { appearance: auto; } }
