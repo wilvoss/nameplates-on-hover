@@ -74,7 +74,6 @@ scene button {
   background: none;
   cursor: pointer;
 }
-[data-groups="hover"] .crowd { display: none; }
 scene .far { z-index: -1; }
 [data-nameplates="hover"][data-groups="always"] [data-group] { z-index: 1; }
 scene button.shown { z-index: 1; }
