@@ -2,6 +2,21 @@
 
 What's new in each release of Nameplates on Hover, newest first.
 
+## 0.9.0-alpha.10 (2026-12-27)
+
+### Added
+
+- **A Testers tab** in the settings, with a problem report to copy and a way to try the add-on on its own. It's for people helping to test, and it stays hidden unless you've been asked to turn it on.
+
+### Fixed
+
+- With the game's own nameplates, the nameplate at your cursor now matches the one you see when you select the unit:
+  - It shows a player's full name, surname included.
+  - It shows the unit's level even when it's the same as yours.
+  - Its name and health bar have the same colors.
+- The names NOH shows over players' heads include surnames too.
+- Friendly players' names over their heads are the same blue as their health bars, not a lighter one.
+
 ## 0.9.0-alpha.9 (2026-12-27)
 
 The first public release of Nameplates on Hover, as an alpha. It hides nameplates in World of Warcraft: Forever until you hover over a unit, then shows that unit's nameplate at your cursor.

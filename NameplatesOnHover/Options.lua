@@ -2134,7 +2134,7 @@ local function AddStylePicker()
 end
 
 ---------------------------------------------------------------------------
--- Testers box (tester and dev builds only; see Channel.lua)
+-- Testers box (tester and dev builds, and the CurseForge alphas after /noh tester; see ns.IsTesterBuild)
 ---------------------------------------------------------------------------
 
 local TESTER_BUTTON_HEIGHT = BUTTON_HEIGHT
@@ -2152,7 +2152,7 @@ local TESTER_ACTIONS = {
           -- No email address: testers know who gave them their kit.
           local instructions = "1. Press Ctrl+C (Cmd+C on a Mac) to copy the report below. It's already selected.\n"
               .. "2. Write an email saying what went wrong and, if you can, the steps that make it happen.\n"
-              .. "3. Paste the report under your description and send it to the person who gave you your tester kit."
+              .. "3. Paste the report under your description and send it to the person who asked you to test NOH."
           ns.ShowCopyWindow("NOH Problem Report", ns.ReportText(), {
               tooltip = "Forget NOH's recent errors and plate recording, so your next "
                   .. "report starts fresh. Your settings stay as they are.",
@@ -2253,7 +2253,8 @@ end
 local function AddTestersBox()
     StartBox()
     local always = function() return true end
-    AddHeader("Testers", "Only tester builds have this box. Thank you for trying NOH early.", always)
+    AddHeader("Testers", "Thank you for trying NOH early."
+        .. (ns.TESTER_COMMAND and " Type /noh tester to hide this tab." or ""), always)
 
     -- (The build line that was here is gone, 2026-12-21: the version is at the bottom left,
     -- and Open Report has the build.)
@@ -3390,7 +3391,7 @@ function ns.CreateOptions()
     tabs.building = "experimental"
     tabs.AddHitThat()
 
-    -- Tester and dev builds only: build status, diagnostics and a problem report.
+    -- Only for testers (ns.IsTesterBuild): a problem report and Test Alone.
     tabs.building = "testers"
     if ns.IsTesterBuild() then AddTestersBox() end
     tabs.building = nil
@@ -4528,6 +4529,14 @@ SlashCmdList.NAMEPLATEONHOVER = function(msg)
             ns.Say("distance by place off: how far away nameplates appear is left to the game's settings. "
                 .. "/noh distance turns it back on.")
         end
+    elseif msg == "tester" and ns.TESTER_COMMAND then -- shows or hides the Testers tab, in the alphas
+        local done, message = ns.ToggleTester()
+        if not done then
+            ns.Say("|cffff6666couldn't: |r" .. message)
+            return
+        end
+        -- Still here a second later: the game didn't reload.
+        C_Timer.After(1, function() ns.Say("the game didn't reload. Type /reload to finish.") end)
     elseif msg == "disc" and ns.PlayWithDisc then -- dev builds only (HitThat.lua)
         ns.PlayWithDisc(options)
     elseif msg == "minimap" then

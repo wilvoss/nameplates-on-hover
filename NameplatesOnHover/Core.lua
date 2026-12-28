@@ -207,7 +207,9 @@ ns.DEFAULTS = {
         angle = 225,
         hide = false,
     },
-    -- The last few Lua errors from NOH's own files (tester and dev builds only), newest last,
+    -- /noh tester: shows the Testers box in the CurseForge alphas (ns.IsTesterBuild).
+    tester = false,
+    -- The last few Lua errors from NOH's own files (only for testers: ns.IsTesterBuild), newest last,
     -- each { time = <unix time>, message = "<text>" }, for the Open Report text.
     testerErrors = {},
 }
@@ -220,14 +222,21 @@ ns.VERSION = (getMetadata and getMetadata(ADDON_NAME, "Version")) or "?"
 -- Tester builds (Channel.lua)
 ---------------------------------------------------------------------------
 
--- Tester and dev builds show the Testers box on the settings page; the CurseForge zip doesn't.
+-- Tester and dev builds always show the Testers box on the settings page. The CurseForge zip shows it after
+-- /noh tester (db.tester), and only while the version is an alpha, so the command stops working by itself in
+-- the first beta. In any version it shows while testing alone, as Back to My Setup is in it: someone may
+-- update in the middle of a test.
 ns.CHANNEL = ns.CHANNEL or "release"
+ns.TESTER_COMMAND = ns.CHANNEL == "release" and ns.VERSION:find("alpha", 1, true) ~= nil
 function ns.IsTesterBuild()
-    return ns.CHANNEL ~= "release"
+    if ns.CHANNEL ~= "release" then return true end
+    local saved = ns.db -- nil until the saved settings load
+    if not saved then return false end
+    return saved.testAlone ~= nil or (ns.TESTER_COMMAND and saved.tester == true)
 end
 
--- Lua errors from NOH's own files, kept for the Open Report text (tester and dev builds
--- only). The game's error handler is wrapped, not replaced: every error still goes on to it.
+-- Lua errors from NOH's own files, kept for the Open Report text (only for testers:
+-- ns.IsTesterBuild). The game's error handler is wrapped, not replaced: every error still goes on to it.
 -- An add-on that sets its own handler later (an error catcher) takes over, and then nothing is
 -- kept here; that's fine, it has the errors.
 local MAX_TESTER_ERRORS = 5
@@ -237,7 +246,9 @@ local function KeepError(message)
     list[#list + 1] = { time = time(), message = message }
     while #list > MAX_TESTER_ERRORS do table.remove(list, 1) end
 end
-if ns.IsTesterBuild() and geterrorhandler and seterrorhandler then
+-- Called as this file loads in tester and dev builds, and once the saved settings have loaded in the others.
+local function CatchErrors()
+    if not (geterrorhandler and seterrorhandler) then return end
     local previous = geterrorhandler()
     seterrorhandler(function(message, ...)
         local text = tostring(message)
@@ -245,6 +256,7 @@ if ns.IsTesterBuild() and geterrorhandler and seterrorhandler then
         if previous then return previous(message, ...) end
     end)
 end
+if ns.IsTesterBuild() then CatchErrors() end
 ns.KeepError = function(message) if ns.IsTesterBuild() then pcall(KeepError, message) end end
 local function MovePendingErrors()
     for _, entry in ipairs(pendingErrors) do KeepError(entry.message) end
@@ -773,7 +785,7 @@ local hover = NO_HOVER
 
 -- For Open Report: how big each nameplate over a head is drawn while its unit is left alone,
 -- hovered and selected, as shares of the normal interface scale. "game" is the game's own plate, "drawn"
--- the one you see (ForeverUI's, or the game's). Only read, never changed. Tester builds only.
+-- the one you see (ForeverUI's, or the game's). Only read, never changed. Only for testers (ns.IsTesterBuild).
 local sizesSeen = setmetatable({}, { __mode = "k" }) -- plate -> { state -> text }, new for each unit
 local function ScaleOf(frame)
     local ok, share = pcall(function()
@@ -807,7 +819,7 @@ local function NoteSizes()
         if plate then NoteSize(plate, unit) end
     end
 end
-if ns.IsTesterBuild() then
+function ns.WatchPlateSizes()
     local watcher = CreateFrame("Frame")
     watcher:RegisterEvent("NAME_PLATE_UNIT_ADDED")
     watcher:SetScript("OnEvent", function(_, _, unit)
@@ -820,6 +832,7 @@ if ns.IsTesterBuild() then
         if not ok then sizesError = tostring(err) end
     end)
 end
+if ns.IsTesterBuild() then ns.WatchPlateSizes() end
 
 -- The last few units hovered in the world, for Open Report: whether the game had a nameplate for
 -- each, and what became of it. Kept in memory only; players aren't named.
@@ -1147,6 +1160,10 @@ events:SetScript("OnEvent", function(_, event, arg1)
         local ok, err = pcall(function()
             db = LoadSettings()
             ns.db = db
+            if ns.CHANNEL == "release" and ns.IsTesterBuild() then -- the others started these as the file loaded
+                CatchErrors()
+                ns.WatchPlateSizes()
+            end
             MovePendingErrors()
             TidySparkleOrder()
             ns.CheckRestorePoint()
@@ -2198,7 +2215,18 @@ end
 
 -- What a reset keeps: how the player's own game settings were before NOH changed them, so NOH can still put
 -- them back. The settings themselves aren't touched: a fresh start turns on nearly the same ones.
-ns.KEPT_ON_RESET = { "applied", "turnedOn", "distanceWas", "playerDistanceWas", "scaleWas", "trackerRestore", "testAlone" }
+ns.KEPT_ON_RESET = { "applied", "turnedOn", "distanceWas", "playerDistanceWas", "scaleWas", "trackerRestore", "testAlone", "tester" }
+
+-- /noh tester (ns.TESTER_COMMAND): shows or hides the Testers box, which is made as NOH loads, so it reloads.
+-- The settings open after the reload, on the Testers tab if it's now there. Returns false and why, when it can't.
+function ns.ToggleTester()
+    if db.testAlone then return false, "you're testing alone. Click Back to My Setup on the Testers tab first." end
+    db.tester = not db.tester
+    if db.tester then db.settingsTab = "testers" end
+    db.reopenSettings = true -- ns.TEST_ALONE.Finish
+    ReloadUI()
+    return true
+end
 function ns.SettingsToKeep()
     local kept = {}
     for _, key in ipairs(ns.KEPT_ON_RESET) do kept[key] = db[key] end

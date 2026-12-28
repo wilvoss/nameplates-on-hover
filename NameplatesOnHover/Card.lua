@@ -19,6 +19,18 @@ local function SetText(fontString, value)
     end
 end
 
+-- A unit's name as the game shows it over its head and on its nameplate: the first name, then the surname for a
+-- player who has one (UnitName gives it second on Forever; NameUtil.FormatUnitNameForDisplay in the game's code).
+function ns.DisplayName(unit)
+    local ok, first, surname = pcall(UnitName, unit)
+    if not ok then return "" end
+    if IsSecret(surname) or (type(surname) == "string" and surname ~= "") then
+        local joined, full = pcall(function() return first .. " " .. surname end)
+        if joined then return full end
+    end
+    return first
+end
+
 local function CVarOn(name)
     local ok, value = pcall(GetCVar, name)
     return ok and value == "1"
@@ -1701,7 +1713,18 @@ local BAR_WIDTH, BAR_HEIGHT = 124.43, 10.24
 local BAR_BG_WIDTH, BAR_BG_HEIGHT = 132.26, 19.27
 local LEVEL_WIDTH, LEVEL_HEIGHT = 22.28, 15.06
 local LEVEL_GAP = 2 -- between the bar and the level box (the recording had 7)
-local FRIENDLY_PLAYER_COLOR = { 0.667, 0.667, 1 } -- the game's colour for friendly players
+-- The light blue of the game's party frames, only for the settings page's sample if the game gives no colour. Its
+-- nameplates' bars and names over heads use another blue (ns.ColorBySelection, NameColor).
+local FRIENDLY_PLAYER_COLOR = { 0.667, 0.667, 1 }
+
+-- The colour the game's own nameplates give a unit's bar when nothing else decides it, friendly players' too
+-- (CompactUnitFrame_UpdateHealthColor in the game's code). Its Classic style uses a plainer set. False if it can't.
+local CLASSIC_STYLE, LEGACY_STYLE = "6", "5" -- Enum.NamePlateStyle.Classic and Legacy
+function ns.ColorBySelection(bar, unit)
+    local ok, style = pcall(GetCVar, "nameplateStyle")
+    local extended = not (ok and style == CLASSIC_STYLE)
+    return (pcall(function() bar:SetStatusBarColor(UnitSelectionColor(unit, extended)) end))
+end
 
 local function Font(fontString, objectName, fallback)
     fontString:SetFontObject(rawget(_G, objectName) or fallback)
@@ -2041,16 +2064,21 @@ function ns.NewPreviewPlate(parent)
         end
         -- ForeverUI's nameplates switched off (or never on): its plate, if built, must go too.
         if fui and not module then fui:Hide() end
-        -- The game's look, in your own colours: white name, the bar in your class colour if the
-        -- game colours friendly players' bars by class, else its friendly-player blue.
+        -- The game's look, in your own colours: the name white, or in your class colour if the
+        -- game colours friendly players' names by class; the bar in your class colour if the
+        -- game colours friendly players' bars by class, else the colour its nameplates give you.
         SetText(sampleName, enemyName or FRIEND_NAME)
-        sampleName:SetTextColor(1, 1, 1)
         local r, g, b = ClassColor("player")
+        if r and not enemyName and CVarOn("nameplateUseClassColorForFriendlyPlayerUnitNames") then
+            sampleName:SetTextColor(r, g, b)
+        else
+            sampleName:SetTextColor(1, 1, 1)
+        end
         if enemyName then
             bar:SetStatusBarColor(unpack(HOSTILE_COLOR))
         elseif r and CVarOn("nameplateShowFriendlyClassColor") then
             bar:SetStatusBarColor(r, g, b)
-        else
+        elseif not ns.ColorBySelection(bar, "player") then
             bar:SetStatusBarColor(unpack(FRIENDLY_PLAYER_COLOR))
         end
         SetText(sampleLevel, shownLevel)
@@ -2245,8 +2273,8 @@ local function NameColor(label, unit)
     if ns.Bool(UnitIsPlayer, unit) == true and ns.Bool(UnitIsFriend, "player", unit) == true then
         local r, g, b = ClassColor(unit)
         if r and CVarOn("nameplateUseClassColorForFriendlyPlayerUnitNames") then return text:SetTextColor(r, g, b) end
-        return text:SetTextColor(unpack(FRIENDLY_PLAYER_COLOR))
     end
+    -- Friendly players too: the same blue as their nameplate's bar (ns.ColorBySelection), not the party frames' light blue.
     if not pcall(function() text:SetTextColor(UnitSelectionColor(unit, true)) end) then text:SetTextColor(1, 1, 1) end
 end
 
@@ -2519,8 +2547,7 @@ function ns.ShowPlateName(plate, unit)
     -- At full strength like the game's names, not the base plate's: it fades a new plate in, which left a gap
     -- after the game's name went. Walls don't hide it: the game can't tell a building from a pole in the way.
     label:SetAlpha(label.waiting and 0 or 1) -- (waiting: WatchCamera)
-    local okName, value = pcall(UnitName, unit)
-    SetText(label.text, okName and value or "")
+    SetText(label.text, ns.DisplayName(unit))
     local title = NpcTitle(unit)
     label.title:SetText(title or "")
     label.title:SetShown(title ~= nil)
@@ -2723,12 +2750,11 @@ local function UpdateCast(unit)
     cast:Show()
 end
 
--- The level box: shown when the unit's level differs from yours (as the game does), with a
--- skull for "??".
+-- The level box, shown at any level, yours too, as the game does (NameplateLevelFrameMixin:ShouldDisplay in its
+-- Forever code), with a skull for "??".
 local function UpdateLevel(unit)
     local okLevel, level = pcall(UnitLevel, unit)
-    local okMine, mine = pcall(UnitLevel, "player")
-    level, mine = okLevel and PlainNumber(level), okMine and PlainNumber(mine)
+    level = okLevel and PlainNumber(level)
     if not level then
         levelFrame:Hide()
     elseif level <= 0 then
@@ -2738,7 +2764,7 @@ local function UpdateLevel(unit)
     else
         levelSkull:Hide()
         levelText:SetText(level)
-        levelFrame:SetShown(level ~= mine)
+        levelFrame:Show()
     end
 end
 
@@ -2843,13 +2869,29 @@ local function ShowBlizzard(unit)
     local classR, classG, classB
     if isPlayer then classR, classG, classB = ClassColor(unit) end
 
-    local okName, value = pcall(UnitName, unit)
-    SetText(name, okName and value or "")
+    SetText(name, ns.DisplayName(unit))
 
     -- "Names only" for friendly players, if the game is set to it.
     local nameOnly = isPlayer and isFriend and CVarOn("nameplateShowOnlyNameForFriendlyPlayerUnits")
-    if nameOnly and classR and CVarOn("nameplateUseClassColorForFriendlyPlayerUnitNames") then
+    -- The name's colour, in the game's order (CompactUnitFrame_UpdateName): grey for a dead NPC or a mob someone else
+    -- tagged, class colour for friendly players if it is set to that (with or without a bar), by friend/foe in its
+    -- Legacy style, otherwise white.
+    local okThreat, _, threat = pcall(UnitDetailedThreatSituation, "player", unit)
+    local fighting = not isFriend and okThreat and PlainNumber(threat) ~= nil
+    local dead = not isPlayer and ns.Bool(UnitIsDead, unit) == true
+    local tagged = not isPlayer and ns.Bool(UnitPlayerControlled, unit) == false
+        and ns.Bool(UnitIsTapDenied, unit) == true
+    local okStyle, style = pcall(GetCVar, "nameplateStyle")
+    if dead or tagged then
+        name:SetTextColor(0.5, 0.5, 0.5)
+    elseif isFriend and classR and CVarOn("nameplateUseClassColorForFriendlyPlayerUnitNames") then
         name:SetTextColor(classR, classG, classB)
+    elseif okStyle and style == LEGACY_STYLE then
+        if fighting then
+            name:SetTextColor(1, 0, 0)
+        elseif not pcall(function() name:SetTextColor(UnitSelectionColor(unit, true)) end) then
+            name:SetTextColor(1, 1, 1)
+        end
     else
         name:SetTextColor(1, 1, 1)
     end
@@ -2865,16 +2907,18 @@ local function ShowBlizzard(unit)
             end
             pcall(health.SetValue, health, current)
         end
-        -- The game's colours: class colour if it is set to that for this side, light blue for
-        -- other friendly players, grey for a mob someone else tagged, otherwise friend/foe.
-        if classColoredBar then
+        -- The game's colours, in its order (CompactUnitFrame_UpdateHealthColor): grey for a player who's offline or a
+        -- dead NPC, class colour if it is set to that for this side, light grey for a mob someone else tagged, red for
+        -- one fighting you, otherwise friend/foe. (Its colours by threat, an option of its own, aren't followed.)
+        if ns.Bool(UnitIsConnected, unit) == false or dead then
+            health:SetStatusBarColor(0.5, 0.5, 0.5)
+        elseif classColoredBar then
             health:SetStatusBarColor(classR, classG, classB)
-        elseif isPlayer and isFriend then
-            health:SetStatusBarColor(unpack(FRIENDLY_PLAYER_COLOR))
-        elseif not isPlayer and ns.Bool(UnitPlayerControlled, unit) == false
-            and ns.Bool(UnitIsTapDenied, unit) == true then
+        elseif tagged then
             health:SetStatusBarColor(0.9, 0.9, 0.9)
-        elseif not pcall(function() health:SetStatusBarColor(UnitSelectionColor(unit, true)) end) then
+        elseif fighting then
+            health:SetStatusBarColor(1, 0, 0)
+        elseif not ns.ColorBySelection(health, unit) then
             health:SetStatusBarColor(0.6, 0.6, 0.6)
         end
         UpdateLevel(unit)
@@ -2885,7 +2929,9 @@ local function ShowBlizzard(unit)
     end
 
     local width = barWidth + BAR_BG_WIDTH - BAR_WIDTH + LEVEL_WIDTH * 2 + 14
-    name:SetWidth(width)
+    -- Wider than the plate for a long name, which would be cut short otherwise.
+    local okWide, wide = pcall(name.GetUnboundedStringWidth, name)
+    name:SetWidth(math.max(width, okWide and PlainNumber(wide) and math.ceil(wide) + 2 or 0))
     local total = name:GetStringHeight()
     if not nameOnly then
         total = total + 6 + barHeight + (BAR_BG_HEIGHT - BAR_HEIGHT) / 2
