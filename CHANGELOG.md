@@ -2,6 +2,16 @@
 
 What's new in each release of Nameplates on Hover, newest first.
 
+## 0.9.0-beta.1 (2026-12-28)
+
+The first beta. I'd Hit That is still being tested, so please report anything that looks wrong with it.
+
+### Changed
+
+- **Nameplates now stay hidden in combat for every unit type**, until you hover over or select the unit. Before, neutral and enemy units showed theirs while they were fighting.
+  - To see a type's nameplates during fights, click the crossed swords beside it on the Hover tab.
+  - If you already have the add-on, your settings stay as they are. To switch, click the crossed swords that have a red NO symbol.
+
 ## 0.9.0-alpha.10 (2026-12-27)
 
 ### Added

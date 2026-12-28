@@ -9,7 +9,7 @@ A World of Warcraft: Forever add-on that hides nameplates until you want them. H
 
 ## Status
 
-NOH is in alpha: much of it hasn't been widely tested in game yet. [CHANGELOG.md](CHANGELOG.md) says what's new in each release.
+NOH is in beta: much of it hasn't been widely tested in game yet. [CHANGELOG.md](CHANGELOG.md) says what's new in each release.
 
 ## What's here
 
