@@ -12,6 +12,7 @@
     <link rel="icon" href="/logo.svg" type="image/svg+xml">
     <link rel="stylesheet" href="/style.css">
     <script src="/demo.js" defer></script>
+    <script src="/gallery.js" defer></script>
   </head>
   <body>
     <svg width="0" height="0" aria-hidden="true">
@@ -49,7 +50,8 @@
     <main>
       <header>
         <stage>Alpha</stage>
-        <h1><img src="/logo.svg" width="64" height="64" alt=""> Nameplates on Hover</h1>
+        <img src="/logo.svg" width="96" height="96" alt="">
+        <h1>Nameplates on Hover</h1>
         <p>World of Warcraft throws a lot of information at you at once. Nameplates on Hover exists to cut that overload down.</p>
         <p>It's an add-on for World of Warcraft: Forever that hides nameplates until you point at someone, then shows theirs at your cursor.</p>
       </header>
@@ -169,6 +171,41 @@
       </section>
 
       <section>
+        <h2>Screenshots</h2>
+        <gallery>
+          <figure>
+            <a href="/screenshots/before-after.webp">
+              <picture>
+                <source media="(max-width: 40rem)" srcset="/screenshots/before-after-tall.webp" width="1000" height="1716">
+                <img src="/screenshots/before-after.webp" width="2048" height="871" loading="lazy" alt="Two shots of the same spot in Everlook. Before: a dozen nameplates, many of them overlapping. After: one nameplate, by the mouse pointer.">
+              </picture>
+            </a>
+            <figcaption>The same spot without the add-on and with it. Players' names are blurred.</figcaption>
+          </figure>
+          <figure>
+            <a href="/screenshots/target-off.webp"><img src="/screenshots/target-off.webp" width="800" height="601" loading="lazy" alt="In front of the unit: the traffic light beside its nameplate is off"></a>
+            <figcaption>I'd Hit That: in front of the unit, the light is off.</figcaption>
+          </figure>
+          <figure>
+            <a href="/screenshots/target-on.webp"><img src="/screenshots/target-on.webp" width="800" height="601" loading="lazy" alt="Behind the unit: the traffic light is green"></a>
+            <figcaption>Behind it, the light turns green.</figcaption>
+          </figure>
+          <figure>
+            <a href="/screenshots/settings-hover.webp"><img src="/screenshots/settings-hover.webp" width="1250" height="1065" loading="lazy" alt="The Hover tab of the add-on's settings, with the unit types to choose from"></a>
+            <figcaption>Choose whose nameplates stay hidden.</figcaption>
+          </figure>
+          <figure>
+            <a href="/screenshots/settings-glow.webp"><img src="/screenshots/settings-glow.webp" width="1250" height="1065" loading="lazy" alt="The Glow tab of the add-on's settings, with twelve glow styles to choose from"></a>
+            <figcaption>Pick a glow.</figcaption>
+          </figure>
+          <figure>
+            <a href="/screenshots/settings-targeting.webp"><img src="/screenshots/settings-targeting.webp" width="1250" height="1065" loading="lazy" alt="The Targeting tab of the add-on's settings, with four target styles and a preview"></a>
+            <figcaption>Pick a target and where it goes.</figcaption>
+          </figure>
+        </gallery>
+      </section>
+
+      <section>
         <h2>Getting it</h2>
         <p>Nameplates on Hover is in alpha. You can get it <a href="https://www.curseforge.com/wow/addons/nameplates-on-hover">on CurseForge</a>. Its source code is <a href="https://github.com/wilvoss/nameplates-on-hover">on GitHub</a>.</p>
         <p>It's under the <a href="https://polyformproject.org/licenses/noncommercial/1.0.0">PolyForm Noncommercial License</a>.</p>
@@ -179,6 +216,14 @@
         <p>The add-on runs inside the game and sends nothing to its author or anyone else. This website sets no cookies and has no analytics.</p>
       </section>
     </main>
+
+    <dialog id="viewer" aria-label="Screenshots">
+      <button type="button" class="close" aria-label="Close"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></button>
+      <button type="button" class="previous" data-step="-1" aria-label="Previous screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8"/></svg></button>
+      <shot></shot>
+      <button type="button" class="next" data-step="1" aria-label="Next screenshot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l8 8-8 8"/></svg></button>
+      <p aria-live="polite"></p>
+    </dialog>
 
     <footer>
       <p>Made by Wil Voss. This is a fan-made add-on, not affiliated with or endorsed by Blizzard Entertainment. World of Warcraft is a trademark of Blizzard Entertainment, Inc.</p>

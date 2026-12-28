@@ -24,9 +24,11 @@ main, footer { max-width: 64rem; margin: 0 auto; padding: 0 1.25rem; }
 main { position: relative; padding-top: clamp(3.25rem, 6vw, 4rem); }
 
 h1, h2, dt { font-family: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; text-wrap: balance; }
-h1 { margin: 0; font-size: clamp(2.25rem, 7vw, 4rem); line-height: 1.05; color: var(--gold); }
-header h1 { display: flex; align-items: flex-start; gap: .3em; }
-h1 img { flex: none; width: 1.25em; height: 1.25em; margin-top: .16em; } /* level with the top of the capitals */
+h1 { margin: 0; font-size: var(--title); line-height: 1.05; color: var(--gold); }
+/* The logo sits like a profile picture: a column of its own, with the title and description beside it. */
+header { --title: clamp(2.25rem, 7vw, 4rem); --logo: calc(var(--title) * 1.5); display: grid; grid-template-columns: var(--logo) 1fr; column-gap: calc(var(--title) * .35); }
+header > * { grid-column: 2; }
+header img { grid-area: 1 / 1 / span 3; width: 100%; height: auto; margin-top: calc((var(--title) * 1.05 - var(--logo)) / 2); } /* centered on the title's first line (1.05 is its line height) */
 stage { /* how finished the add-on is */
   position: absolute;
   top: 1rem;
@@ -41,7 +43,7 @@ stage { /* how finished the add-on is */
 }
 h2 { margin: 0 0 1rem; font-size: 1.75rem; line-height: 1.2; color: var(--gold); }
 p { margin: 0 0 1rem; max-width: 40rem; }
-header p { margin-top: 1rem; font-size: 1.25rem; line-height: 1.5; }
+header p { margin: 1rem 0 0; font-size: 1.25rem; line-height: 1.5; }
 a { color: var(--gold); text-underline-offset: .2em; }
 :focus-visible { outline: 2px solid var(--gold); outline-offset: 3px; }
 
@@ -56,6 +58,43 @@ pictures { display: flex; gap: .75rem; margin-bottom: .5rem; }
 pictures img { height: 3rem; width: auto; }
 
 footer { padding-block: 1.5rem 3rem; color: var(--quiet); font-size: .875rem; }
+
+/* Screenshots: before and after across the top, the two targets, then the three settings tabs */
+gallery { display: grid; grid-template-columns: repeat(6, 1fr); gap: 1.5rem 1rem; }
+gallery figure { grid-column: span 2; margin: 0; }
+gallery figure:nth-child(1) { grid-column: 1 / -1; }
+gallery figure:is(:nth-child(2), :nth-child(3)) { grid-column: span 3; }
+gallery a { display: block; }
+gallery img { display: block; width: 100%; height: auto; border-radius: .5rem; }
+gallery figcaption { display: block; padding-top: .5rem; color: var(--quiet); font-size: .9375rem; line-height: 1.4; }
+
+/* A screenshot opened over the page */
+html:has(#viewer[open]) { overflow: hidden; }
+#viewer[open] {
+  display: grid;
+  grid-template: "bar bar close" 3rem "previous shot next" 1fr "caption caption caption" auto / 3rem 1fr 3rem;
+  gap: .75rem;
+  width: 100%;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 1rem;
+  border: 0;
+  background: none;
+  color: var(--text);
+}
+#viewer::backdrop { background: rgb(10 18 14 / .9); }
+#viewer shot { grid-area: shot; display: grid; place-items: center; min-width: 0; }
+#viewer picture { display: contents; }
+#viewer img { display: block; width: auto; height: auto; max-width: 100%; max-height: calc(100dvh - 10rem); border-radius: .5rem; }
+#viewer p { grid-area: caption; margin: 0 auto; min-height: 3.2em; text-align: center; }
+#viewer button { align-self: center; display: grid; place-items: center; width: 3rem; height: 3rem; padding: 0; border: 1px solid var(--line); border-radius: 50%; background: var(--ground); color: var(--gold); cursor: pointer; }
+#viewer button:hover { border-color: var(--gold); }
+#viewer .close { grid-area: close; }
+#viewer .previous { grid-area: previous; }
+#viewer .next { grid-area: next; }
+#viewer svg { width: 1.5rem; height: 1.5rem; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 
 /* The demo */
 figure { margin: 2rem 0 3rem; }
@@ -196,12 +235,26 @@ guild {
 }
 
 @media (max-width: 40rem) {
+  #viewer[open] { grid-template: "bar bar close" 3rem "shot shot shot" 1fr "previous caption next" auto / 3rem 1fr 3rem; }
+  #viewer img { max-height: calc(100dvh - 12rem); }
+  #viewer p { min-height: 5.6em; align-content: center; font-size: .9375rem; line-height: 1.4; } /* room for the longest, so the arrows stay put */
+  gallery figure:nth-child(n) { grid-column: 1 / -1; }
   dl { grid-template-columns: 1fr; gap: .25rem; }
   dd { margin-bottom: 1.25rem; }
   options { margin-left: 0; }
   nameplate { width: 5.5rem; }
   scene .left-edge nameplate { left: 0; translate: -5% 0; }
   scene .right-edge nameplate { left: auto; right: 0; translate: 10% 0; }
+}
+
+@media (max-width: 30rem) {
+  /* no room beside the logo, so it goes on top, centered with the title */
+  header { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+  header > * { grid-column: 1; }
+  header p { justify-self: start; text-align: left; }
+  header img { grid-area: auto; width: var(--logo); margin: 0 0 .75rem; }
+  main { position: static; } /* so the badge goes in the page's own corner */
+  stage { top: .75rem; right: .75rem; }
 }
 
 @media (prefers-reduced-motion: reduce) {
