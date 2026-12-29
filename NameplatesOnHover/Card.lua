@@ -2986,6 +2986,11 @@ function ns.Card.ShowFor(unit)
     end
 end
 
+-- For /noh debug (ns.DescribeLayers).
+function ns.Card.GlowLayers()
+    return ns.DescribeLayers(cursorSparkle, fuiPlate and fuiPlate:IsShown() and fuiPlate or blizzard)
+end
+
 function ns.Card.Hide()
     if holder:IsShown() then holder:Hide() end
 end

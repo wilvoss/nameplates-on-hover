@@ -307,9 +307,10 @@ local function Attach(plate)
     local new = disc:GetParent() ~= plate
     if new then
         disc:SetParent(plate)
-        ns.LayerWith(disc, plate)
         disc:SetFrameLevel(DISC_LEVEL)
     end
+    local fuiPlate = rawget(plate, "foreverPlate")
+    ns.LayerWith(disc, fuiPlate and fuiPlate:IsShown() and fuiPlate or rawget(plate, "UnitFrame") or plate)
     local side = ns.HitThatSide()
     local beside, gap = Beside(plate, side.key)
     if new or disc.beside ~= beside or disc.gap ~= gap or disc.side ~= side then

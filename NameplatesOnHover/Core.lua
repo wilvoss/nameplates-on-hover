@@ -981,6 +981,8 @@ function ns.Debug()
         "mouse is over: " .. ns.DescribeMouseFocus(),
         "ForeverUI tooltip: " .. ns.DescribeTooltip(),
         "your target: " .. ns.DescribeTargetGlow(),
+        "glow layers: at the cursor, " .. ns.Card.GlowLayers() .. "; hovered, " .. ns.GlowLayersOf("mouseover")
+            .. "; your target, " .. ns.GlowLayersOf("target") .. "; highest nameplate " .. ns.HighestPlateLevel(),
     }
     for _, line in ipairs(ns.DescribeFriendlyPlates()) do lines[#lines + 1] = line end
     for _, line in ipairs(lines) do ns.Say(line) end
@@ -2584,7 +2586,9 @@ end
 -- Puts something NOH draws on a nameplate (a glow, a name, a guild name, a text copy) in the nameplate's own
 -- strata, under every window and the chat boxes. They're made
 -- under UIParent, in MEDIUM, over the chat's LOW. Where the plate's strata can't be read or set (add-ons may
--- not set WORLD), BACKGROUND, the lowest they can. Call it after SetParent.
+-- not set WORLD), BACKGROUND, the lowest they can. Call it after SetParent. plate: the frame that's drawn, not
+-- the game's base plate under it: ForeverUI's is in MEDIUM whatever its base is in (measured 2026-12-28), and a
+-- glow in the base's strata was behind it, whatever its level.
 function ns.LayerWith(frame, plate)
     local strata = Safe(plate.GetFrameStrata, plate)
     if IsSecret(strata) or type(strata) ~= "string" then strata = "BACKGROUND" end
@@ -2613,7 +2617,7 @@ local function LayerSparkle(sparkle, plate, fuiPlate, scale)
     end
     local unitFrame = rawget(plate, "UnitFrame")
     local base = Level(fuiPlate or unitFrame) or Level(plate) or 0
-    ns.LayerWith(sparkle, plate)
+    ns.LayerWith(sparkle, fuiPlate or unitFrame or plate)
     local isTarget = raised and raised.plate == plate
     if not isTarget then base = math.min(BELOW_TARGET, base) end
     sparkle:SetFrameLevel(base + ns.GLOW_RISE)
@@ -2661,6 +2665,42 @@ local function ShowSparkle(plate, colors, pad)
     -- An isolating glow pushes a ForeverUI plate's cast bar and title out of its way. (The game's
     -- own plates' parts are Blizzard frames: moving them would taint, so the glow wraps them.)
     if fuiShown then ns.IsolateForeverPlate(fuiPlate, ns.IsolatePush(nil, pad, colors)) end
+end
+
+-- For /noh debug: the strata and frame level of a glow, and of the parts of the plate it should be over.
+function ns.DescribeLayers(sparkle, plate)
+    if not sparkle or not sparkle:IsShown() then return "no glow" end
+    local function Layer(frame)
+        if type(frame) ~= "table" then return "none" end
+        local strata, level = Safe(frame.GetFrameStrata, frame), Safe(frame.GetFrameLevel, frame)
+        if IsSecret(strata) or IsSecret(level) then return "secret" end
+        return tostring(strata) .. " " .. tostring(level)
+    end
+    return ("glow %s, plate %s, health bar %s"):format(Layer(sparkle), Layer(plate),
+        Layer(plate and (rawget(plate, "health") or rawget(plate, "healthBar"))))
+end
+
+-- The highest frame level of any nameplate on screen but your target's, whose level NOH sets.
+function ns.HighestPlateLevel()
+    local highest
+    for _, plate in ipairs(Safe(C_NamePlate.GetNamePlates) or {}) do
+        if not (raised and raised.plate == plate) and not Safe(plate.IsForbidden, plate) then
+            for _, frame in ipairs({ plate, rawget(plate, "foreverPlate") or false, rawget(plate, "UnitFrame") or false }) do
+                local level = frame and Safe(frame.GetFrameLevel, frame)
+                if not IsSecret(level) and type(level) == "number" then highest = math.max(highest or level, level) end
+            end
+        end
+    end
+    return tostring(highest or "unknown")
+end
+
+-- The same for the nameplate over a unit's head.
+function ns.GlowLayersOf(unit)
+    local plate = Safe(C_NamePlate.GetNamePlateForUnit, unit)
+    if not plate then return "no nameplate" end
+    local fuiPlate = rawget(plate, "foreverPlate")
+    return ns.DescribeLayers(sparkles[plate],
+        fuiPlate and Safe(fuiPlate.IsShown, fuiPlate) and fuiPlate or rawget(plate, "UnitFrame"))
 end
 
 -- For /noh debug: your target's glow and the ForeverUI plate it goes round, in screen units.
@@ -2955,6 +2995,12 @@ function ns.HoverWanted(now)
     return db.categories[category] and not TypeIsOff(category) or false
 end
 
+-- A player of the other faction you can't attack: the game gives them no nameplate, whatever its settings
+-- (seen in game 2026-12-28), so NOH doesn't make one up. What the game won't say counts as no.
+function ns.GameGivesNone(unit)
+    return SafeClassify(unit) == "enemyPlayer" and Bool(UnitCanAttack, "player", unit) == false
+end
+
 -- Whether the unit under the mouse gets its nameplate at the cursor: only if none
 -- would be showing over its head without the hover. One that only shows because someone else in its group
 -- was hovered a moment ago doesn't count as showing. now is what ReadHover has found so far.
@@ -2963,7 +3009,7 @@ function ns.BelongsAtCursor(now)
     local plate = now.plate
     if LockedFriend("mouseover", plate) then return false end
     local wanted = ns.HoverWanted(now)
-    if not plate then return wanted end
+    if not plate then return wanted and not ns.GameGivesNone("mouseover") end
     -- The selected unit's is always showing. Nor while NOH can't hide the one there.
     if plate == Safe(C_NamePlate.GetNamePlateForUnit, "target") or not HidingPossible() then return false end
     if HidingWanted() then

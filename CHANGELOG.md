@@ -2,6 +2,21 @@
 
 What's new in each release of Nameplates on Hover, newest first.
 
+## 0.9.0-beta.2 (2026-12-28)
+
+### Added
+
+- **An About tab** in the settings, with the `/noh` commands you can use and why the add-on exists.
+
+### Changed
+
+- Hovering over a player of the other faction whom you can't attack no longer shows a nameplate at your cursor. The game doesn't give these players nameplates, so NOH doesn't either. Once you can attack them, hovering works as usual.
+
+### Fixed
+
+- With ForeverUI's nameplates, glows are in front of the nameplate again, not hidden behind it. The nameplate's text still shows on top of the glow.
+- I'd Hit That's marker is also in front of ForeverUI's nameplates.
+
 ## 0.9.0-beta.1 (2026-12-28)
 
 The first beta. I'd Hit That is still being tested, so please report anything that looks wrong with it.

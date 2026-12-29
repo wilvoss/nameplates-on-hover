@@ -80,6 +80,7 @@ local tabs = {
         { key = "groups", label = "Groups" },
         { key = "glow", label = "Glow" },
         { key = "experimental", label = "Targeting" },
+        { key = "about", label = "About" },
         { key = "testers", label = "Testers", testers = true },
     },
     buttons = {},
@@ -2466,6 +2467,59 @@ function ns.NewWarningIcon(parent, size)
 end
 
 -- The Targeting tab's section: I'd Hit That (HitThat.lua).
+-- The About tab: the /noh commands for players, then why NOH exists. Only text, so it isn't
+-- greyed while NOH is off: some of the commands are for turning it on.
+function tabs.AddAbout()
+    local COMMAND_WIDTH = 100 -- px, the commands' column
+    local always = function() return true end
+    local function Paragraph(text)
+        local row = AddRow(20)
+        local label = Text(row, "GameFontHighlightSmall", 0.8, 0.8, 0.8)
+        label:SetPoint("TOPLEFT")
+        label:SetText(text)
+        row.OnWidth = function(width)
+            label:SetWidth(width)
+            row:SetHeight(label:GetStringHeight() + 10)
+        end
+    end
+
+    StartBox()
+    AddHeader("Commands", nil, always)
+    for _, info in ipairs({
+        { "/noh", "Opens or closes these settings." },
+        { "/noh toggle", "Turns NOH on or off. /noh on and /noh off work too." },
+        { "/noh minimap", "Shows or hides the minimap button." },
+        { "/noh glow 5", "Tries out your group glow on up to 5 friendly players nearby. Type /noh glow to stop." },
+        { "/noh distance", "Shows nameplates from as far away as the game allows, except in cities, dungeons and "
+            .. "raids. Type it again to turn it off." },
+        { "/noh reset", "Puts every NOH setting back to its default and reloads. It doesn't ask first." },
+    }) do
+        local row = AddRow(20)
+        local command = Text(row, GOLD_FONT_SMALL)
+        command:SetPoint("TOPLEFT")
+        command:SetText(info[1])
+        local label = Text(row, "GameFontHighlightSmall", 0.8, 0.8, 0.8)
+        label:SetPoint("TOPLEFT", COMMAND_WIDTH, 0)
+        label:SetJustifyH("LEFT")
+        label:SetText(info[2])
+        row.OnWidth = function(width)
+            label:SetWidth(math.max(1, width - COMMAND_WIDTH))
+            row:SetHeight(math.max(command:GetStringHeight(), label:GetStringHeight()) + 6)
+        end
+    end
+    AddRow(4)
+    Paragraph("You can also set keys under Options > Keybindings > Nameplates on Hover.")
+
+    StartBox()
+    AddDivider()
+    AddHeader("Why NOH Exists", nil, always)
+    Paragraph("World of Warcraft throws a lot of information at you at once. Nameplates are a big part of that. "
+        .. "NOH keeps them out of sight until you want one. Hover over a unit and its nameplate shows at your "
+        .. "cursor. Move away and it's gone.")
+    Paragraph("Your friends, guild and party matter more than a crowd of strangers, so they get special treatment. "
+        .. "Hover over one of them and the others nearby light up too.")
+end
+
 function tabs.AddHitThat()
     StartBox()
     AddHeader("I'd Hit That", "For attacking from behind. A marker beside your target's nameplate shows "
@@ -3390,6 +3444,9 @@ function ns.CreateOptions()
 
     tabs.building = "experimental"
     tabs.AddHitThat()
+
+    tabs.building = "about"
+    tabs.AddAbout()
 
     -- Only for testers (ns.IsTesterBuild): a problem report and Test Alone.
     tabs.building = "testers"
